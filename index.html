@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GridWatch GH – Community Power Log</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+  <svg viewBox="0 0 48 32" role="img" aria-label="GridWatch eye logo">
+    <defs>
+      <clipPath id="iris"><circle cx="24" cy="16" r="8.5"/></clipPath>
+    </defs>
+    <!-- eye shape -->
+    <path d="M2 16 Q24 -4 46 16 Q24 36 2 16 Z" fill="#ffffff"/>
+    <!-- Ghana colours inside the iris -->
+    <g clip-path="url(#iris)">
+      <rect x="15" y="7"  width="18" height="6" fill="#CE1126"/>
+      <rect x="15" y="13" width="18" height="6" fill="#FCD116"/>
+      <rect x="15" y="19" width="18" height="6" fill="#006B3F"/>
+    </g>
+    <!-- black star in the middle, like the flag -->
+    <path transform="translate(24 16) scale(0.6) translate(-24 -16)"
+          d="M24 11 L25.18 14.38 L28.76 14.46 L25.9 16.62 L26.94 20.05 L24 18 L21.06 20.05 L22.1 16.62 L19.24 14.46 L22.82 14.38 Z"
+          fill="#000000"/>
+  </svg>
+  <span class="brand-name">GridWatch <span>GH</span></span>
+</div>
+    <nav id="nav">
+      <button data-view="feed">Live feed</button>
+      <button data-view="summary">Area summary</button>
+      <button data-view="tips">Tips</button>
+      <button data-view="advisories">Advisories</button>
+      <button data-view="profile" class="auth-only">My profile</button>
+      <button data-view="admin" class="admin-only">Admin</button>
+      <button id="themeBtn">Dark mode</button>
+      <button id="authBtn" class="primary">Log in</button>
+    </nav>
+  </header>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <datalist id="areas">
+    <option>East Legon</option><option>Madina</option><option>Adenta</option><option>Spintex</option>
+    <option>Tema</option><option>Osu</option><option>Dansoman</option><option>Kasoa</option>
+    <option>Kumasi</option><option>Takoradi</option><option>Tamale</option><option>Cape Coast</option>
+  </datalist>
+
+  <main>
+    <!-- LIVE FEED -->
+    <section id="view-feed" class="view">
+      <div id="banner" class="banner" hidden></div>
+      <h1>Is the light on where you are?</h1>
+      <p class="lede">Report power cuts in your area, confirm what your neighbours see, and plan your day around the light.</p>
+      <div id="liveCounts" class="live-counts"></div>
+      <div class="split">
+        <form id="reportForm" class="panel">
+          <h2>Post a status</h2>
+          <p id="reportLogin" class="hint" hidden>Log in to post a report.</p>
+          <label>Area <input name="area" list="areas" required placeholder="e.g. Madina"></label>
+          <label>Status
+            <select name="status">
+              <option>Power On</option><option>Outage</option><option value="Low Voltage">Low Voltage / Fluctuating</option>
+            </select>
+          </label>
+          <label>Estimated duration <input name="est_duration" placeholder="e.g. 2 hours"></label>
+          <label>Notes <textarea name="notes" rows="2" placeholder="What are you seeing?"></textarea></label>
+          <button class="primary">Post report</button>
+        </form>
+        <div>
+          <form id="filterForm" class="filters">
+            <input name="area" list="areas" placeholder="Search area">
+            <select name="status">
+              <option value="">Any status</option><option>Power On</option><option>Outage</option><option value="Low Voltage">Low Voltage</option>
+            </select>
+            <select name="hours">
+              <option value="">Any time</option><option value="1">Last hour</option><option value="6">Last 6 hours</option>
+              <option value="24">Last 24 hours</option><option value="168">Last 7 days</option>
+            </select>
+            <select name="sort">
+  <option value="">Newest first</option><option value="confirmed">Most confirmed</option>
+</select>
+<label class="inline"><input type="checkbox" name="mine" value="1"> My reports</label>
+<label class="inline"><input type="checkbox" name="following" value="1"> Following only</label>            
+<button>Filter</button>
+          </form>
+          <div id="reportList" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AREA SUMMARY -->
+    <section id="view-summary" class="view" hidden>
+      <h1>Area summary</h1>
+      <form id="summaryForm" class="filters">
+        <input name="area" list="areas" placeholder="Choose an area" required>
+        <button class="primary">Show last 24 hours</button>
+      </form>
+      <div id="summaryOut" class="panel hint">Pick an area to see what has been reported there.</div>
+    </section>
+
+    <!-- TIPS -->
+    <section id="view-tips" class="view" hidden>
+      <h1>Safety and energy-saving tips</h1>
+      <form id="tipFilter" class="filters">
+        <input name="q" placeholder="Search tips">
+        <select name="category">
+          <option value="">All topics</option><option>Surge Protection</option><option>Appliance Load</option>
+          <option>Energy Saving</option><option>Battery Care</option><option>Safety</option>
+        </select>
+        <label class="inline"><input type="checkbox" name="saved"> Saved only</label>
+        <button>Apply</button>
+      </form>
+      <div id="tipList" class="list"></div>
+    </section>
+
+    <!-- ADVISORIES -->
+    <section id="view-advisories" class="view" hidden>
+      <h1>Official advisories</h1>
+      <div id="advList" class="list"></div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="view-profile" class="view" hidden>
+      <h1>My profile</h1>
+      <form id="profileForm" class="panel narrow">
+        <label>Name <input name="name" required></label>
+        <label>Email <input name="email" disabled></label>
+        <label>City <input name="city" placeholder="e.g. Accra"></label>
+        <label>Suburb / neighbourhood <input name="area" list="areas" placeholder="e.g. East Legon"></label>
+        <label>Backup power
+          <select name="backup_setup">
+            <option>none</option><option>inverter</option><option>solar</option><option>power bank</option><option>generator</option>
+          </select>
+        </label>
+        <button class="primary">Save changes</button>
+      </form>
+      <form id="followForm" class="panel narrow">
+  <h2>Areas I follow</h2>
+  <div class="row"><input name="area" list="areas" placeholder="e.g. Osu" required><button class="primary">Follow</button></div>
+  <div id="followList" class="chips"></div>
+</form>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="view-admin" class="view" hidden>
+      <h1>Admin dashboard</h1>
+      <div id="stats" class="stats"></div>
+      <h2>Reports by area</h2>
+      <div id="areaChart" class="chart"></div>
+      <p class="hint">To verify or remove a report, open the Live feed: admins see Verify and Remove buttons on every report.</p>
+      <form id="advForm" class="panel narrow">
+        <h2 id="advFormTitle">Publish an advisory</h2>
+        <input type="hidden" name="id">
+        <label>Title <input name="title" required></label>
+        <label>Message <textarea name="body" rows="4" required></textarea></label>
+        <div class="row"><button class="primary">Publish</button><button type="button" id="advCancel" hidden>Cancel edit</button></div>
+      </form>
+      <div id="adminAdvList" class="list"></div>
+    </section>
+
+    <!-- LOGIN / REGISTER -->
+    <section id="view-auth" class="view" hidden>
+      <div class="split">
+        <form id="loginForm" class="panel">
+          <h2>Log in</h2>
+          <label>Email <input name="email" type="email" required></label>
+          <label>Password <input name="password" type="password" required></label>
+          <button class="primary">Log in</button>
+        </form>
+        <form id="registerForm" class="panel">
+          <h2>Create an account</h2>
+          <label>Name <input name="name" required></label>
+          <label>Email <input name="email" type="email" required></label>
+          <label>Password (6+ characters) <input name="password" type="password" minlength="6" required></label>
+          <label>City <input name="city" placeholder="e.g. Accra"></label>
+          <label>Suburb / neighbourhood <input name="area" list="areas" placeholder="e.g. Madina"></label>
+          <label>Backup power
+            <select name="backup_setup">
+              <option>none</option><option>inverter</option><option>solar</option><option>power bank</option><option>generator</option>
+            </select>
+          </label>
+          <button class="primary">Create account</button>
+        </form>
+      </div>
+    </section>
+  </main>
+<footer class="foot">GridWatch GH · Built for communities across Ghana · Always switch off and unplug sensitive devices when the lights go out.</footer>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
